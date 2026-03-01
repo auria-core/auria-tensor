@@ -54,6 +54,7 @@ pub fn tensor_to_vec(tensor: &Tensor) -> AuriaResult<Vec<f32>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
 
     #[test]
     fn test_create_tensor() {
@@ -104,5 +105,56 @@ mod tests {
 
         let sum: f32 = result.iter().sum();
         assert!((sum - 1.0).abs() < 0.01);
+    }
+
+    proptest! {
+        #[test]
+        fn test_relu_always_non_negative(ref data in proptest::collection::vec(-100.0f32..100.0, 1..100)) {
+            let result = relu(data);
+            for &val in &result {
+                prop_assert!(val >= 0.0, "ReLU output should be non-negative");
+            }
+        }
+
+        #[test]
+        fn test_softmax_sum_equals_one(ref data in proptest::collection::vec(-10.0f32..10.0, 1..50)) {
+            let result = softmax(data);
+            let sum: f32 = result.iter().sum();
+            prop_assert!((sum - 1.0).abs() < 0.001, "Softmax sum should equal 1");
+        }
+
+        #[test]
+        fn test_softmax_all_positive(ref data in proptest::collection::vec(-10.0f32..10.0, 1..50)) {
+            let result = softmax(data);
+            for &val in &result {
+                prop_assert!(val > 0.0, "Softmax output should be positive");
+                prop_assert!(val <= 1.0, "Softmax output should be <= 1");
+            }
+        }
+
+        #[test]
+        fn test_matmul_result_size(rows_a in 1..10usize, cols_a in 1..10usize, cols_b in 1..10usize) {
+            let total_a = rows_a * cols_a;
+            let total_b = cols_a * cols_b;
+            let a: Vec<f32> = (0..total_a).map(|i| i as f32).collect();
+            let b: Vec<f32> = (0..total_b).map(|i| i as f32).collect();
+
+            let c = matmul(&a, rows_a, cols_a, &b, cols_b);
+
+            prop_assert_eq!(c.len(), rows_a * cols_b);
+        }
+
+        #[test]
+        fn test_matmul_with_zero_matrix(ref data in proptest::collection::vec(-10.0f32..10.0, 1..50)) {
+            let len = data.len();
+            let sqrt = (len as f32).sqrt() as usize;
+            if sqrt * sqrt == len {
+                let zeros = vec![0.0; len];
+                let result = matmul(&data, sqrt, sqrt, &zeros, sqrt);
+                for &val in &result {
+                    prop_assert!(val.abs() < 0.001, "Matrix * zero matrix should be zero");
+                }
+            }
+        }
     }
 }

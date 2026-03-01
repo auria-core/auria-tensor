@@ -11,4 +11,12 @@ description = "AURIA Runtime Core - Tensor operations for ML"
 auria-core = { path = "../auria-core", version = "0.1.0"}
 serde = { version = "1.0", features = ["derive"] }
 num-traits = "0.2"
+[dev-dependencies]
 rand = "0.8"
+proptest = "1.4"
+libfuzzer-sys = "0.4"
+criterion = "0.5"
+
+[[bench]]
+name = "tensor_ops"
+harness = false
