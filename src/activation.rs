@@ -7,7 +7,6 @@
 use std::f32::consts::{PI, SQRT_2};
 
 const GELU_SCALING_FACTOR: f32 = 0.044715;
-const GELU_APPROX_COEF: f32 = 0.7978845608;
 
 pub fn relu(x: &[f32]) -> Vec<f32> {
     x.iter().map(|&v| v.max(0.0)).collect()

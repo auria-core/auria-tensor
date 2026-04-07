@@ -4,7 +4,6 @@
 //     Normalization layers for neural networks.
 //     Includes LayerNorm, RMSNorm, GroupNorm, and InstanceNorm.
 //
-use std::f32::consts::E;
 
 pub fn layer_norm(x: &[f32], normalized_shape: usize, eps: f32) -> Vec<f32> {
     let mean = x.iter().sum::<f32>() / normalized_shape as f32;
@@ -95,7 +94,7 @@ pub fn group_norm_with_weight_bias(
     bias: &[f32],
 ) -> Vec<f32> {
     let mut result = Vec::with_capacity(x.len());
-    let num_channels = num_groups * channels_per_group;
+    let _num_channels = num_groups * channels_per_group;
 
     for g in 0..num_groups {
         let start = g * channels_per_group;
@@ -143,7 +142,7 @@ pub fn batch_norm(
     running_mean: &[f32],
     running_var: &[f32],
     eps: f32,
-    momentum: f32,
+    _momentum: f32,
     training: bool,
 ) -> Vec<f32> {
     let mut result = Vec::with_capacity(x.len());
@@ -158,7 +157,7 @@ pub fn batch_norm(
                 batch.iter().map(|&v| (v - mean).powi(2)).sum::<f32>() / channel_size as f32;
             let std = (variance + eps).sqrt();
 
-            for (i, &v) in batch.iter().enumerate() {
+            for &v in batch.iter() {
                 result.push((v - mean) / std);
             }
         } else {
